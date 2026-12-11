@@ -1417,13 +1417,13 @@ Each entry must say what you checked yourself; that is what shows understanding.
 - [x] T5.1 Stats service
 - [x] T5.2 Results and stats endpoints
 - [x] T5.3 Stats tests
-- [ ] T6.1 Client API layer and auth context
-- [ ] T6.2 Login and Register pages
-- [ ] T6.3 Dashboard
-- [ ] T6.4 Monitor form
-- [ ] T7.1 Monitor detail page
-- [ ] T7.2 Latency chart
-- [ ] T7.3 Recent checks table
+- [x] T6.1 Client API layer and auth context
+- [x] T6.2 Login and Register pages
+- [x] T6.3 Dashboard
+- [x] T6.4 Monitor form
+- [x] T7.1 Monitor detail page
+- [x] T7.2 Latency chart
+- [x] T7.3 Recent checks table
 - [ ] T8.1 Security hardening and error tests
 - [ ] T8.2 Accessibility and responsive pass
 - [ ] T8.3 Manual QA complete
