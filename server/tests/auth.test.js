@@ -21,6 +21,12 @@ describe('auth endpoints', () => {
 
     expect(response.status).toBe(201);
     expect(response.body.data.token).toEqual(expect.any(String));
+    expect(Object.keys(response.body.data.user).sort()).toEqual([
+      'createdAt',
+      'email',
+      'id',
+      'name',
+    ]);
     expect(response.body.data.user).not.toHaveProperty('passwordHash');
     expect(response.body.data.user).not.toHaveProperty('_id');
     expect(storedUser.passwordHash).not.toBe('password123');

@@ -28,11 +28,12 @@ const userSchema = new mongoose.Schema(
     timestamps: true,
     toJSON: {
       transform(doc, result) {
-        result.id = result._id.toString();
-        delete result._id;
-        delete result.__v;
-        delete result.passwordHash;
-        return result;
+        return {
+          id: result._id.toString(),
+          name: result.name,
+          email: result.email,
+          createdAt: result.createdAt,
+        };
       },
     },
   },

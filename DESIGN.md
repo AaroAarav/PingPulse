@@ -1405,18 +1405,18 @@ Each entry must say what you checked yourself; that is what shows understanding.
 - [x] T1.3 Repo hygiene and test harness
 - [x] T2.1 User model and validation
 - [x] T2.2 Auth service, controller, routes
-- [ ] T2.3 Auth middleware and `/auth/me`
-- [ ] T2.4 Auth tests
-- [ ] T3.1 Monitor model
-- [ ] T3.2 SSRF guard and tests
-- [ ] T3.3 Monitor CRUD
-- [ ] T3.4 Monitor tests
-- [ ] T4.1 CheckResult model and checker with tests
-- [ ] T4.2 Scheduler and persistence
-- [ ] T4.3 Manual check endpoint
-- [ ] T5.1 Stats service
-- [ ] T5.2 Results and stats endpoints
-- [ ] T5.3 Stats tests
+- [x] T2.3 Auth middleware and `/auth/me`
+- [x] T2.4 Auth tests
+- [x] T3.1 Monitor model
+- [x] T3.2 SSRF guard and tests
+- [x] T3.3 Monitor CRUD
+- [x] T3.4 Monitor tests
+- [x] T4.1 CheckResult model and checker with tests
+- [x] T4.2 Scheduler and persistence
+- [x] T4.3 Manual check endpoint
+- [x] T5.1 Stats service
+- [x] T5.2 Results and stats endpoints
+- [x] T5.3 Stats tests
 - [ ] T6.1 Client API layer and auth context
 - [ ] T6.2 Login and Register pages
 - [ ] T6.3 Dashboard

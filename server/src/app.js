@@ -4,6 +4,7 @@ import helmet from 'helmet';
 import mongoose from 'mongoose';
 import env from './config/env.js';
 import createAuthRouter from './routes/auth.routes.js';
+import monitorRouter from './routes/monitor.routes.js';
 import errorHandler from './middleware/errorHandler.js';
 import requestLogger from './middleware/requestLogger.js';
 import ApiError from './utils/ApiError.js';
@@ -34,6 +35,7 @@ export function createApp(overrides = {}) {
   app.use('/api/auth', createAuthRouter({
     authRateLimitMax: config.authRateLimitMax,
   }));
+  app.use('/api/monitors', monitorRouter);
 
   app.use((req, res, next) => {
     next(new ApiError(404, 'Route not found'));
