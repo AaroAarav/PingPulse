@@ -1400,11 +1400,11 @@ Each entry must say what you checked yourself; that is what shows understanding.
 
 ### 15.2 Progress tracker
 
-- [ ] T1.1 Server scaffold
-- [ ] T1.2 Client scaffold
-- [ ] T1.3 Repo hygiene and test harness
-- [ ] T2.1 User model and validation
-- [ ] T2.2 Auth service, controller, routes
+- [x] T1.1 Server scaffold
+- [x] T1.2 Client scaffold
+- [x] T1.3 Repo hygiene and test harness
+- [x] T2.1 User model and validation
+- [x] T2.2 Auth service, controller, routes
 - [ ] T2.3 Auth middleware and `/auth/me`
 - [ ] T2.4 Auth tests
 - [ ] T3.1 Monitor model

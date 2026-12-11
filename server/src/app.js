@@ -3,6 +3,7 @@ import express from 'express';
 import helmet from 'helmet';
 import mongoose from 'mongoose';
 import env from './config/env.js';
+import createAuthRouter from './routes/auth.routes.js';
 import errorHandler from './middleware/errorHandler.js';
 import requestLogger from './middleware/requestLogger.js';
 import ApiError from './utils/ApiError.js';
@@ -29,6 +30,10 @@ export function createApp(overrides = {}) {
 
     return res.status(200).json({ data: { status: 'ok' } });
   });
+
+  app.use('/api/auth', createAuthRouter({
+    authRateLimitMax: config.authRateLimitMax,
+  }));
 
   app.use((req, res, next) => {
     next(new ApiError(404, 'Route not found'));
