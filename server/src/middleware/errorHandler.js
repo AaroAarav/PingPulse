@@ -61,7 +61,8 @@ export default function errorHandler(error, req, res, next) {
   if (details) {
     body.error.details = details;
   }
-  if (statusCode === 500 && env.nodeEnv !== 'production') {
+  const isProduction = (process.env.NODE_ENV || env.nodeEnv) === 'production';
+  if (statusCode === 500 && !isProduction) {
     body.error.stack = error.stack;
   }
 

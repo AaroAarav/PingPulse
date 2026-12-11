@@ -1424,11 +1424,11 @@ Each entry must say what you checked yourself; that is what shows understanding.
 - [x] T7.1 Monitor detail page
 - [x] T7.2 Latency chart
 - [x] T7.3 Recent checks table
-- [ ] T8.1 Security hardening and error tests
-- [ ] T8.2 Accessibility and responsive pass
+- [x] T8.1 Security hardening and error tests
+- [x] T8.2 Accessibility and responsive pass
 - [ ] T8.3 Manual QA complete
-- [ ] T9.1 Docker and Compose
-- [ ] T9.2 GitHub Actions CI
+- [x] T9.1 Docker and Compose
+- [x] T9.2 GitHub Actions CI
 - [ ] T9.3 Deployment (demo link)
 - [ ] T10.1 README
 - [ ] T10.2 Screenshots and demo

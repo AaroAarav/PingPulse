@@ -1,27 +1,27 @@
-import { useEffect, useRef } from 'react';
+import { useEffect, useId, useRef } from 'react';
 
 export default function Modal({ title, onClose, children, returnFocusRef }) {
+  const titleId = useId();
   const dialogRef = useRef(null);
   const previousFocusRef = useRef(null);
+  const onCloseRef = useRef(onClose);
+  onCloseRef.current = onClose;
 
   useEffect(() => {
     previousFocusRef.current = document.activeElement;
 
     const dialog = dialogRef.current;
     if (dialog) {
-      const firstInput = dialog.querySelector(
-        'input:not([disabled]), select:not([disabled]), textarea:not([disabled]), button:not([disabled])',
-      );
-      if (firstInput) {
-        firstInput.focus();
-      } else {
-        dialog.focus();
-      }
+      const body = dialog.querySelector('.modal-body');
+      const firstTarget = body?.querySelector(
+        'input:not([disabled]), select:not([disabled]), textarea:not([disabled])',
+      ) || body?.querySelector('button:not([disabled])') || dialog;
+      firstTarget.focus();
     }
 
     function handleKeyDown(event) {
       if (event.key === 'Escape') {
-        onClose();
+        onCloseRef.current();
       }
     }
 
@@ -34,11 +34,11 @@ export default function Modal({ title, onClose, children, returnFocusRef }) {
         target.focus();
       }
     };
-  }, [onClose, returnFocusRef]);
+  }, [returnFocusRef]);
 
   function handleBackdropClick(event) {
     if (event.target === event.currentTarget) {
-      onClose();
+      onCloseRef.current();
     }
   }
 
@@ -49,11 +49,11 @@ export default function Modal({ title, onClose, children, returnFocusRef }) {
         className="modal-dialog"
         role="dialog"
         aria-modal="true"
-        aria-labelledby="modal-title"
+        aria-labelledby={titleId}
         tabIndex={-1}
       >
         <div className="modal-header">
-          <h2 id="modal-title">{title}</h2>
+          <h2 id={titleId}>{title}</h2>
           <button
             type="button"
             className="btn-icon"

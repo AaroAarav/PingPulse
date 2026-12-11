@@ -26,8 +26,18 @@ const env = {
   discordWebhookUrl: process.env.DISCORD_WEBHOOK_URL || '',
 };
 
-if (env.nodeEnv === 'production' && env.allowPrivateTargets) {
-  throw new Error('ALLOW_PRIVATE_TARGETS cannot be true in production');
+export function validateEnv(config = env) {
+  if (config.nodeEnv === 'production') {
+    if (!config.jwtSecret || config.jwtSecret.trim().length < 32 || config.jwtSecret === 'change-me') {
+      throw new Error('JWT_SECRET must be set, at least 32 characters long, and not "change-me" in production');
+    }
+
+    if (config.allowPrivateTargets) {
+      throw new Error('ALLOW_PRIVATE_TARGETS cannot be true in production');
+    }
+  }
 }
+
+validateEnv(env);
 
 export default env;
