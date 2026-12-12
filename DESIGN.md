@@ -1429,8 +1429,8 @@ Each entry must say what you checked yourself; that is what shows understanding.
 - [ ] T8.3 Manual QA complete
 - [x] T9.1 Docker and Compose
 - [x] T9.2 GitHub Actions CI
-- [ ] T9.3 Deployment (demo link)
-- [ ] T10.1 README
+- [ ] T9.3 Deployment (demo link) *(skipped/optional — using Docker Compose + demo video)*
+- [x] T10.1 README
 - [ ] T10.2 Screenshots and demo
 - [ ] T10.3 Code0 log and limitations
 - [ ] TS.1 (stretch) Discord notifier
