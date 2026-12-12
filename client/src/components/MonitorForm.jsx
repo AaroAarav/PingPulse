@@ -95,6 +95,8 @@ export default function MonitorForm({
           id="monitor-url"
           name="url"
           type="url"
+          className="font-mono"
+          spellCheck={false}
           placeholder="https://api.example.com/health"
           value={values.url}
           onChange={handleChange}

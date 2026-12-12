@@ -11,7 +11,7 @@ import Register from './pages/Register.jsx';
 function ProtectedLayout({ children }) {
   return (
     <ProtectedRoute>
-      <div className="app-shell">
+      <div className="min-h-screen bg-slate-50">
         <Navbar />
         {children}
       </div>

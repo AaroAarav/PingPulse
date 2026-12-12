@@ -35,9 +35,21 @@ function ChartTooltip({ active, payload }) {
     : 'No response';
 
   return (
-    <div className="chart-tooltip">
-      <p className="chart-tooltip-time">{formatTooltipTime(point.time)}</p>
-      <p className="chart-tooltip-value">{latencyText}</p>
+    <div className="rounded-lg border border-slate-200 bg-white/95 px-3 py-2 shadow-lg backdrop-blur">
+      <p className="text-xs text-slate-500 tabular-nums">{formatTooltipTime(point.time)}</p>
+      <p
+        className={`mt-0.5 flex items-center gap-1.5 text-sm font-semibold tabular-nums ${
+          typeof point.responseTimeMs === 'number' ? 'text-slate-900' : 'text-rose-700'
+        }`}
+      >
+        <span
+          className={`size-2 rounded-full ${
+            typeof point.responseTimeMs === 'number' ? 'bg-indigo-500' : 'bg-rose-500'
+          }`}
+          aria-hidden="true"
+        />
+        {latencyText}
+      </p>
     </div>
   );
 }
@@ -83,7 +95,20 @@ export default function LatencyChart({ points, range }) {
 
   if (!points || points.length === 0) {
     return (
-      <div className="chart-empty">
+      <div className="flex h-60 flex-col items-center justify-center gap-2 rounded-lg border border-dashed border-slate-200 bg-slate-50/60 text-sm text-slate-500">
+        <svg
+          xmlns="http://www.w3.org/2000/svg"
+          viewBox="0 0 24 24"
+          fill="none"
+          stroke="currentColor"
+          strokeWidth="1.75"
+          strokeLinecap="round"
+          strokeLinejoin="round"
+          className="size-6 text-slate-400"
+          aria-hidden="true"
+        >
+          <path d="M3 3v18h18M7 15l4-4 3 3 5-6" />
+        </svg>
         <p>No checks in this range yet</p>
       </div>
     );
@@ -94,31 +119,42 @@ export default function LatencyChart({ points, range }) {
   const ariaLabel = buildAriaLabel(points, range);
 
   return (
-    <div className="chart-container" role="img" aria-label={ariaLabel}>
+    <div className="w-full min-w-0" role="img" aria-label={ariaLabel}>
       <ResponsiveContainer width="100%" height={chartHeight}>
-        <LineChart data={chartData} margin={{ top: 12, right: 16, left: 4, bottom: 8 }}>
-          <CartesianGrid strokeDasharray="3 3" stroke="#e2e8f0" />
+        <LineChart data={chartData} margin={{ top: 12, right: 12, left: 0, bottom: 4 }}>
+          <CartesianGrid strokeDasharray="4 4" stroke="#e2e8f0" vertical={false} />
           <XAxis
             dataKey="time"
             type="number"
             domain={['dataMin', 'dataMax']}
             tickFormatter={(value) => formatChartTick(value, range)}
-            tick={{ fontSize: 12, fill: '#475569' }}
+            tick={{ fontSize: 12, fill: '#64748b' }}
+            tickLine={false}
+            axisLine={{ stroke: '#e2e8f0' }}
+            tickMargin={8}
+            minTickGap={24}
           />
           <YAxis
             dataKey="responseTimeMs"
             domain={[0, 'auto']}
             unit="ms"
             width={62}
-            tick={{ fontSize: 12, fill: '#475569' }}
+            tick={{ fontSize: 12, fill: '#64748b' }}
+            tickLine={false}
+            axisLine={false}
+            tickMargin={4}
           />
-          <Tooltip content={<ChartTooltip />} />
+          <Tooltip
+            content={<ChartTooltip />}
+            cursor={{ stroke: '#94a3b8', strokeWidth: 1, strokeDasharray: '3 3' }}
+          />
           <Line
             type="monotone"
             dataKey="responseTimeMs"
-            stroke="#1d4ed8"
+            stroke="#4f46e5"
             strokeWidth={2}
             dot={false}
+            activeDot={{ r: 4, fill: '#4f46e5', stroke: '#ffffff', strokeWidth: 2 }}
             connectNulls={false}
             isAnimationActive={false}
           />
@@ -126,8 +162,8 @@ export default function LatencyChart({ points, range }) {
             type="monotone"
             dataKey="downMarker"
             stroke="none"
-            dot={{ r: 4, fill: '#dc2626', stroke: '#ffffff', strokeWidth: 1 }}
-            activeDot={{ r: 5, fill: '#b91c1c' }}
+            dot={{ r: 4, fill: '#e11d48', stroke: '#ffffff', strokeWidth: 1.5 }}
+            activeDot={{ r: 5, fill: '#be123c' }}
             isAnimationActive={false}
           />
         </LineChart>

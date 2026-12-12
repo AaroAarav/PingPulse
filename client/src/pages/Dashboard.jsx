@@ -46,7 +46,7 @@ export default function Dashboard() {
     }
   }, [filter]);
 
-  usePolling(fetchMonitors, 30000);
+  usePolling(fetchMonitors, 5000);
 
   function openAddModal() {
     setFormServerError('');
@@ -83,15 +83,16 @@ export default function Dashboard() {
   }
 
   return (
-    <main className="page">
+    <main className="mx-auto flex w-full max-w-6xl flex-col gap-6 px-4 py-6 sm:px-6 sm:py-8">
       <h1 className="sr-only">Monitors Dashboard</h1>
 
       <SummaryBar summary={summary} onAddClick={openAddModal} addButtonRef={addButtonRef} />
 
-      <div className="dashboard-toolbar">
+      <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
         <StatusFilter value={filter} onChange={setFilter} />
         {refreshError && (
           <div className="refresh-banner" role="alert">
+            <span className="size-1.5 animate-pulse rounded-full bg-amber-500" aria-hidden="true" />
             {refreshError}
           </div>
         )}
@@ -113,7 +114,10 @@ export default function Dashboard() {
           <EmptyState title="No monitors match this filter" />
         )
       ) : (
-        <section className="monitor-grid" aria-label="Monitors list">
+        <section
+          className="grid grid-cols-1 gap-4 md:grid-cols-2 xl:grid-cols-3"
+          aria-label="Monitors list"
+        >
           {monitors.map((monitor) => (
             <MonitorCard key={monitor.id} monitor={monitor} />
           ))}

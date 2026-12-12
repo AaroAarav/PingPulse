@@ -43,27 +43,32 @@ export default function Modal({ title, onClose, children, returnFocusRef }) {
   }
 
   return (
-    <div className="modal-backdrop" onClick={handleBackdropClick}>
+    <div
+      className="fixed inset-0 z-50 flex items-end justify-center overflow-y-auto bg-slate-900/40 p-4 backdrop-blur-xs animate-backdrop-in sm:items-center"
+      onClick={handleBackdropClick}
+    >
       <div
         ref={dialogRef}
-        className="modal-dialog"
+        className="card w-full max-w-lg shadow-xl ring-1 ring-slate-900/5 outline-none animate-modal-in"
         role="dialog"
         aria-modal="true"
         aria-labelledby={titleId}
         tabIndex={-1}
       >
-        <div className="modal-header">
-          <h2 id={titleId}>{title}</h2>
+        <div className="flex items-center justify-between gap-4 border-b border-slate-100 py-2 pr-2 pl-5">
+          <h2 id={titleId} className="text-base font-semibold text-slate-900">
+            {title}
+          </h2>
           <button
             type="button"
-            className="btn-icon"
+            className="inline-flex size-11 items-center justify-center rounded-lg text-xl leading-none text-slate-500 transition-colors hover:bg-slate-100 hover:text-slate-900"
             onClick={onClose}
             aria-label="Close dialog"
           >
-            ×
+            <span aria-hidden="true">×</span>
           </button>
         </div>
-        <div className="modal-body">{children}</div>
+        <div className="modal-body p-5">{children}</div>
       </div>
     </div>
   );

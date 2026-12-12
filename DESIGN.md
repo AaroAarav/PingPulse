@@ -13,7 +13,7 @@
 | --- | --- |
 | A1 | One developer, \~2 days of coding plus 1 day polish. Single server instance. |
 | A2 | Node.js 20 LTS, MongoDB 7, ES modules (`"type": "module"`) on server and client. |
-| A3 | Validation library: **express-validator**. Styling: **plain CSS** (one `styles.css` plus component CSS files). |
+| A3 | Validation library: **express-validator**. Styling: **Tailwind CSS v4** via `@tailwindcss/vite` (one `styles.css` with `@import "tailwindcss"`, a few shared component classes, and custom animations; utilities in JSX). |
 | A4 | Alerts are **stretch** and use a Discord webhook only. Email is dropped. |
 | A5 | Demo deployment: Render (API + static client) with MongoDB Atlas free tier. |
 | A6 | Max 20 monitors per user (keeps load and storage predictable). |
@@ -279,7 +279,7 @@ Rule: dependencies point downward only (routes -> controllers -> services -> mod
 | Retention | TTL index, 30 days | Zero code, bounded storage | Cron cleanup job (more code and failure modes) |
 | HTTP client | axios with manual redirect loop | `maxRedirects: 0` lets us check each hop for SSRF | Built-in `fetch` (fine, but team already uses axios and has timeout/validateStatus ergonomics) |
 | Frontend refresh | Polling every 30s | Matches 1-minute minimum interval | WebSockets/SSE (more moving parts, non-goal) |
-| Styling | Plain CSS | No build config, fully explainable | Tailwind (extra tooling and class noise) |
+| Styling | Tailwind CSS v4 (`@tailwindcss/vite`) | Consistent design tokens, no config file, tiny purged CSS output | Plain CSS (more hand-written rules to keep consistent) |
 | Chart library | Recharts | React-native API, enough features | Chart.js (imperative wrapper) |
 
 ### 3.6 Final folder structure
@@ -1187,6 +1187,7 @@ Install the current stable release of the major version shown. Nothing outside t
 | `jest`, `supertest`, `mongodb-memory-server`, `nock` | server (dev) | Test runner, HTTP assertions, in-memory database, outbound HTTP mocking |
 | `react` (18.x), `react-dom`, `react-router-dom` | client | UI and routing |
 | `recharts` (2.x) | client | Latency chart |
+| `tailwindcss` (4.x), `@tailwindcss/vite` | client | Utility-first styling for the React UI |
 | `vite`, `@vitejs/plugin-react` | client (dev) | Build and dev server |
 
 Node built-ins also used (nothing to install): `dns`, `net` (`BlockList`), `AbortSignal`.

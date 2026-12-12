@@ -1,5 +1,6 @@
 import { useState } from 'react';
 import { Link, Navigate, useLocation, useNavigate } from 'react-router-dom';
+import BrandMark from '../components/BrandMark.jsx';
 import Spinner from '../components/Spinner.jsx';
 import { useAuth } from '../context/AuthContext.jsx';
 import { getErrorMessage, getFieldErrors } from '../utils/getErrorMessage.js';
@@ -75,11 +76,19 @@ export default function Login() {
   }
 
   return (
-    <main className="auth-page">
-      <section className="auth-card" aria-labelledby="login-heading">
-        <p className="auth-brand">PingPulse</p>
-        <h1 id="login-heading">Sign in</h1>
+    <main className="flex min-h-screen items-center justify-center bg-slate-50 bg-[radial-gradient(ellipse_at_top,var(--color-slate-200)_0%,transparent_60%)] px-4 py-10">
+      <section className="w-full max-w-md animate-fade-in" aria-labelledby="login-heading">
+        <div className="mb-6 flex flex-col items-center text-center">
+          <p>
+            <BrandMark />
+          </p>
+          <h1 id="login-heading" className="mt-5 text-2xl font-semibold tracking-tight text-slate-900">
+            Sign in
+          </h1>
+          <p className="mt-1 text-sm text-slate-500">Welcome back. Monitor your endpoints in real time.</p>
+        </div>
 
+        <div className="card p-6 sm:p-8">
         <form className="form" onSubmit={handleSubmit} noValidate>
           <div className="form-field">
             <label htmlFor="login-email">Email</label>
@@ -133,9 +142,16 @@ export default function Login() {
             {submitting ? 'Signing in...' : 'Sign in'}
           </button>
         </form>
+        </div>
 
-        <p className="auth-footer">
-          Don&apos;t have an account? <Link to="/register">Create one</Link>
+        <p className="mt-6 text-center text-sm text-slate-500">
+          Don&apos;t have an account?{' '}
+          <Link
+            to="/register"
+            className="rounded font-medium text-indigo-700 underline-offset-4 hover:text-indigo-800 hover:underline"
+          >
+            Create one
+          </Link>
         </p>
       </section>
     </main>

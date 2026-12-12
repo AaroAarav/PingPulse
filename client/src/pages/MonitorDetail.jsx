@@ -218,9 +218,11 @@ export default function MonitorDetail() {
     }
   }
 
+  const pageClass = 'mx-auto flex w-full max-w-6xl flex-col gap-6 px-4 py-6 sm:px-6 sm:py-8';
+
   if (loading) {
     return (
-      <main className="page">
+      <main className={pageClass}>
         <Spinner label="Loading monitor..." />
       </main>
     );
@@ -228,11 +230,14 @@ export default function MonitorDetail() {
 
   if (notFound) {
     return (
-      <main className="page">
-        <section className="empty-state">
-          <h1>Monitor not found</h1>
-          <p>This monitor does not exist or you do not have access to it.</p>
-          <Link className="btn btn-primary" to="/">
+      <main className={pageClass}>
+        <section className="card flex flex-col items-center px-6 py-14 text-center">
+          <p className="font-mono text-sm font-medium text-slate-500">404</p>
+          <h1 className="mt-2 text-xl font-semibold tracking-tight text-slate-900">Monitor not found</h1>
+          <p className="mt-1 max-w-sm text-sm text-slate-500">
+            This monitor does not exist or you do not have access to it.
+          </p>
+          <Link className="btn btn-primary mt-6" to="/">
             Back to dashboard
           </Link>
         </section>
@@ -242,102 +247,138 @@ export default function MonitorDetail() {
 
   if (monitorError && !monitor) {
     return (
-      <main className="page">
+      <main className={pageClass}>
         <ErrorMessage message={monitorError} onRetry={fetchAll} />
       </main>
     );
   }
 
   return (
-    <main className="page">
-      <div className="detail-header">
-        <div className="detail-title-group">
-          <Link className="back-link" to="/">
-            &lt; Back
-          </Link>
-          <div className="detail-heading-row">
-            <h1>{monitor.name}</h1>
-            <StatusBadge status={monitor.currentStatus} isActive={monitor.isActive} />
-          </div>
-          <p className="detail-subtitle">
-            <span>{monitor.url}</span>
-            <span className="detail-interval">every {monitor.intervalMinutes} min</span>
-          </p>
-        </div>
+    <main className={pageClass}>
+      <div className="card p-5 sm:p-6">
+        <Link
+          className="-ml-2 inline-flex min-h-11 items-center gap-1 rounded-lg px-2 text-sm font-medium text-slate-500 transition-colors hover:bg-slate-100 hover:text-slate-900"
+          to="/"
+        >
+          &lt; Back
+        </Link>
 
-        <div className="detail-actions">
-          <button
-            type="button"
-            className="btn btn-primary"
-            onClick={handleCheckNow}
-            disabled={checking}
-          >
-            {checking ? 'Checking...' : 'Check now'}
-          </button>
-          <button
-            ref={editButtonRef}
-            type="button"
-            className="btn btn-secondary"
-            onClick={openEditModal}
-          >
-            Edit
-          </button>
-          <button
-            type="button"
-            className="btn btn-secondary"
-            onClick={handleToggle}
-            disabled={toggling}
-          >
-            {monitor.isActive ? 'Pause' : 'Resume'}
-          </button>
-          <button
-            ref={deleteButtonRef}
-            type="button"
-            className="btn btn-danger"
-            onClick={() => setShowDelete(true)}
-          >
-            Delete
-          </button>
+        <div className="mt-2 flex flex-col gap-5 lg:flex-row lg:items-end lg:justify-between">
+          <div className="min-w-0">
+            <div className="flex flex-wrap items-center gap-3">
+              <h1 className="min-w-0 text-2xl font-semibold tracking-tight break-words text-slate-900">
+                {monitor.name}
+              </h1>
+              <StatusBadge status={monitor.currentStatus} isActive={monitor.isActive} />
+            </div>
+            <p className="mt-1.5 flex min-w-0 flex-wrap items-center gap-x-2 gap-y-1 text-sm text-slate-500">
+              <span className="max-w-full truncate font-mono text-slate-600" title={monitor.url}>
+                {monitor.url}
+              </span>
+              <span aria-hidden="true" className="text-slate-300">&middot;</span>
+              <span className="tabular-nums">every {monitor.intervalMinutes} min</span>
+            </p>
+          </div>
+
+          <div className="flex flex-wrap items-center gap-2">
+            <button
+              type="button"
+              className="btn btn-primary"
+              onClick={handleCheckNow}
+              disabled={checking}
+            >
+              {checking && (
+                <span
+                  className="size-4 animate-spin rounded-full border-2 border-white/30 border-t-white"
+                  aria-hidden="true"
+                />
+              )}
+              {checking ? 'Checking...' : 'Check now'}
+            </button>
+            <div className="flex items-center gap-2">
+              <button
+                ref={editButtonRef}
+                type="button"
+                className="btn btn-secondary"
+                onClick={openEditModal}
+              >
+                Edit
+              </button>
+              <button
+                type="button"
+                className="btn btn-secondary"
+                onClick={handleToggle}
+                disabled={toggling}
+              >
+                {monitor.isActive ? 'Pause' : 'Resume'}
+              </button>
+            </div>
+            <span className="mx-1 hidden h-6 w-px bg-slate-200 sm:block" aria-hidden="true" />
+            <button
+              ref={deleteButtonRef}
+              type="button"
+              className="btn btn-danger"
+              onClick={() => setShowDelete(true)}
+            >
+              Delete
+            </button>
+          </div>
         </div>
       </div>
 
       {actionError && (
-        <div className="alert alert-error detail-alert" role="alert">
+        <div className="alert alert-error" role="alert">
           {actionError}
         </div>
       )}
 
-      <div className="dashboard-toolbar">
-        <RangeSelector value={range} onChange={handleRangeChange} />
-        {refreshError && (
+      {refreshError && (
+        <div>
           <div className="refresh-banner" role="alert">
+            <span className="size-1.5 animate-pulse rounded-full bg-amber-500" aria-hidden="true" />
             {refreshError}
           </div>
-        )}
-      </div>
-
-      <section className="panel" aria-label="Response time chart">
-        {chartError ? (
-          <ErrorMessage message={chartError} onRetry={fetchAll} />
-        ) : (
-          <LatencyChart points={chart.points} range={range} />
-        )}
-      </section>
+        </div>
+      )}
 
       {statsError ? (
-        <div className="detail-alert">
-          <ErrorMessage message={statsError} />
-        </div>
+        <ErrorMessage message={statsError} />
       ) : (
         <StatsPanel stats={stats} />
       )}
 
-      <section className="panel" aria-labelledby="recent-checks-heading">
-        <h2 id="recent-checks-heading" className="panel-title">
-          Recent checks
-        </h2>
+      <section className="card min-w-0" aria-label="Response time chart">
+        <div className="flex flex-wrap items-center justify-between gap-3 border-b border-slate-100 px-5 py-3">
+          <div>
+            <p className="text-sm font-semibold text-slate-900">Response time</p>
+            <p className="text-xs text-slate-500">Latency per check; red dots mark failed checks.</p>
+          </div>
+          <RangeSelector value={range} onChange={handleRangeChange} />
+        </div>
+        <div className="p-3 sm:p-5">
+          {chartError ? (
+            <ErrorMessage message={chartError} onRetry={fetchAll} />
+          ) : (
+            <LatencyChart points={chart.points} range={range} />
+          )}
+        </div>
+      </section>
+
+      <section className="card min-w-0 overflow-hidden" aria-labelledby="recent-checks-heading">
+        <div className="flex items-center justify-between gap-3 px-5 py-4">
+          <h2 id="recent-checks-heading" className="text-sm font-semibold text-slate-900">
+            Recent checks
+          </h2>
+          {typeof checks.total === 'number' && checks.total > 0 && (
+            <span className="rounded-full bg-slate-100 px-2 py-0.5 text-xs font-medium text-slate-600 tabular-nums">
+              {checks.total} total
+            </span>
+          )}
+        </div>
         {checksError ? (
-          <ErrorMessage message={checksError} />
+          <div className="px-5 pb-5">
+            <ErrorMessage message={checksError} />
+          </div>
         ) : (
           <RecentChecksTable
             items={checks.items}

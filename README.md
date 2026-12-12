@@ -4,13 +4,32 @@
 
 A self-hostable, minimal uptime and latency monitor for websites and HTTP APIs. Add a URL, run scheduled checks automatically, and track current status, latency history, and uptime percentage.
 
-- **Demo Video:** [Demo Video](<LINK>) *(replace `<LINK>` with the final recording URL)*
+- **Demo Video:** [Watch walkthrough on Google Drive](https://drive.google.com/file/d/1vs1ClXM2yT-29EaZ-yo-ReRFxxyFlI2m/view?usp=sharing)
 - **Design Specification:** [DESIGN.md](./DESIGN.md)
 
 ## Screenshots
 
-<!-- TODO (T10.2): Add screenshots to docs/ (e.g., login/register, dashboard, form validation, 24h/7d detail chart, SSRF error, mobile view, CI coverage) and embed them here once captured. -->
-*Screenshots will be embedded here from `docs/` once captured in T10.2.*
+### Dashboard
+Overview of all monitors with live 5-second polling, summary KPI cards, status filter pills, 24h uptime percentages, and inline error callouts for failing endpoints.
+
+![PingPulse Dashboard](./docs/Dashboard.png)
+
+### Monitor Detail & Latency Chart
+Monitor header with manual "Check now", edit, pause/resume, and delete actions, 5-card uptime/latency stats strip, and a Recharts response-time chart (`24h` / `7d` / `30d`) with custom tooltips.
+
+![GitHub API Monitor Detail](./docs/GithubMonitor.png)
+
+### Failure Markers & Recent Checks
+Intermittent failures are preserved as red markers along the baseline of the latency chart and logged in the paginated recent checks table with HTTP status codes and error tags.
+
+![Monitor Detail with Failure Markers](./docs/Checks.png)
+
+![Latency Tooltip and Recent Checks Table](./docs/Checks1.png)
+
+### Authentication
+| Sign In | Create Account |
+| --- | --- |
+| ![Sign In Page](./docs/LogIn.png) | ![Create Account Page](./docs/SignUp.png) |
 
 ---
 
@@ -21,8 +40,8 @@ A self-hostable, minimal uptime and latency monitor for websites and HTTP APIs. 
 - **Pause & Resume:** Toggle any monitor between active and paused; resuming schedules an immediate check on the next tick.
 - **Automated Check Engine:** Single master `node-cron` scheduler running every minute, querying due monitors (`isActive && nextCheckAt <= now`) in batches of 10 with overlap protection, `GET` checks with a 10 s deadline, up to 5 manual redirect hops, and 1 retry on network/timeout errors.
 - **30-Day History Retention:** `CheckResult` documents automatically expire after 30 days via a MongoDB TTL index.
-- **Dashboard:** Summary bar (total, up, down, unknown, paused), status filter, monitor cards with accessible status badges (text + icon + color), 24h uptime %, last checked time / error text, and 30 s background polling.
-- **Monitor Detail Page:** Recharts latency line chart with red failure markers, range selector (`24h`, `7d`, `30d`), uptime and latency stats (avg, min, max, total checks), and paginated recent checks table.
+- **Dashboard:** Summary bar (total, up, down, unknown, paused), status filter, monitor cards with accessible status badges (text + icon + color), 24h uptime %, last checked time / error text, and 5 s background polling.
+- **Monitor Detail Page:** Recharts latency line chart with red failure markers, range selector (`24h`, `7d`, `30d`), uptime and latency stats (avg, min, max, total checks), paginated recent checks table, and 30 s background polling.
 - **Manual "Check Now":** Trigger an immediate check on any monitor (including paused ones) with a 10-second atomic cooldown.
 - **Validation & Security:** Shared client/server validation rules, central error handler with uniform JSON envelopes, SSRF guard on create/update/redirect hops, `helmet`, strict CORS, and rate limiting.
 - **Tests & DevOps:** Jest + Supertest + `mongodb-memory-server` + `nock` test suite, multi-stage Dockerfiles, Docker Compose stack, and GitHub Actions CI.
@@ -39,7 +58,7 @@ A self-hostable, minimal uptime and latency monitor for websites and HTTP APIs. 
 | HTTP Client | `axios` | `maxRedirects: 0` enables manual per-hop SSRF checks, `AbortSignal.timeout` deadlines, and stream destruction after headers. |
 | Validation | `express-validator` | Readable rule chains with `isString()` guards against NoSQL operator objects. |
 | Auth & Security | `jsonwebtoken`, `bcryptjs`, `helmet`, `cors`, `express-rate-limit` | Stateless JWT auth, pure-JS bcrypt (no native Docker build issues), standard security headers and rate limits. |
-| Frontend | React 18, React Router 6, Vite, Plain CSS | Fast SPA build, zero CSS framework overhead, fully explainable responsive styles. |
+| Frontend | React 18, React Router 6, Vite, Tailwind CSS 4 | Fast SPA build with utility-first styling via the `@tailwindcss/vite` plugin; small, explainable responsive layouts. |
 | Charts | Recharts 2 | React-native responsive line chart with custom tooltips and failure markers. |
 | Testing | Jest (ESM), Supertest, `mongodb-memory-server`, `nock` | Real Mongoose/HTTP integration tests against in-memory MongoDB and mocked outbound HTTP without network access. |
 | DevOps | Docker, Docker Compose, Nginx, GitHub Actions | Reproducible local stack with healthchecks and automated test/build CI. |
@@ -76,6 +95,7 @@ PingPulse/
 │       └── ci.yml
 ├── DESIGN.md
 ├── README.md
+├── docs/                           # UI screenshots embedded in README.md
 ├── docker-compose.yml
 ├── .env.example
 ├── .gitignore
@@ -120,9 +140,9 @@ PingPulse/
         ├── utils/                  # chart.js, getErrorMessage.js, validation.js
         ├── pages/                  # Login.jsx, Register.jsx, Dashboard.jsx,
         │                           # MonitorDetail.jsx, NotFound.jsx
-        └── components/             # Navbar, ProtectedRoute, SummaryBar, StatusFilter,
-                                    # MonitorCard, StatusBadge, MonitorForm, Modal,
-                                    # ConfirmDialog, LatencyChart, RangeSelector,
+        └── components/             # BrandMark, Navbar, ProtectedRoute, SummaryBar,
+                                    # StatusFilter, MonitorCard, StatusBadge, MonitorForm,
+                                    # Modal, ConfirmDialog, LatencyChart, RangeSelector,
                                     # StatsPanel, RecentChecksTable, Spinner,
                                     # ErrorMessage, EmptyState (.jsx)
 ```
@@ -296,29 +316,31 @@ GitHub Actions (`.github/workflows/ci.yml`) runs on every push and pull request 
 - **Point sampling keeping all down checks vs. server-side bucketing:** A lean query caps `up` points to ~500 while preserving every `down` check so outages always show as red markers on 30-day charts.
 - **30-day TTL index vs. long-term rollups:** MongoDB's TTL index bounds storage automatically with zero cleanup code.
 - **404 vs. 403 for foreign monitors:** Returning `404` avoids leaking whether another user's monitor ID exists.
-- **30 s polling vs. WebSockets:** Since the minimum check interval is 1 minute, 30 s visibility-aware polling (`usePolling`) is fresh enough with far fewer failure modes.
-- **Plain CSS & `express-validator`:** Minimal dependencies and readable, self-contained code.
+- **Visibility-aware polling (`5 s` dashboard / `30 s` detail) vs. WebSockets:** Polling via `usePolling` avoids WebSocket state and reconnect failure modes; the dashboard uses a 5 s interval for snappier status feedback after checks complete (at the trade-off of slightly higher local polling frequency), while the heavier detail view polls every 30 s.
+- **Tailwind CSS & `express-validator`:** Minimal dependencies (Tailwind v4 via its Vite plugin, no UI kits or icon packages) and readable, self-contained code.
 
 ---
 
-## AI Development Experience & Code0 Usage Log
+## AI Development Experience (CodeZero / Code0)
 
-PingPulse was built milestone-by-milestone from [DESIGN.md](./DESIGN.md) using **CodeZero (`frigga.code0`)** alongside **GitHub Copilot CLI**:
+I used the **CodeZero (`frigga.code0`) VS Code extension** connected to **GitHub Copilot CLI** as a structured, plan-gated workflow rather than blindly accepting generated code. Working one milestone task at a time from `DESIGN.md`, I relied on CodeZero's **Planned mode** (which blocks repository writes until I review and approve both the file scope and exact verification commands), its built-in **Security Reviewer** and **Bug Hunter** subagents, and its Git workflow to keep changes scoped and auditable.
 
-- **Planned mode:** Each task (e.g. `T2.3`, `T2.4`) was scoped against specific `DESIGN.md` sections and acceptance criteria, reviewed as an approved plan before editing files, and constrained to one milestone at a time.
-- **Code Graph:** Used to trace layering boundaries (`routes -> controllers -> services -> models`) and verify call sites before modifying shared helpers like `createApp`, `errorHandler`, and `Modal`.
-- **Git Tree:** Used to inspect diffs per milestone, keep `.env` files untracked, and group changes into clean Conventional Commits.
+Where CodeZero stood out was honest failure reporting—for example, halting `T1.1` when local MongoDB was down and refusing to mark `T2.2` complete when a Windows PowerShell quoting issue prevented its inline smoke test from running—rather than claiming unverified work was done. Every generated module was reviewed line-by-line against `DESIGN.md` layering rules (`routes -> controllers -> services -> models`) and verified independently with Jest, Supertest, `curl.exe`, and Vite builds.
 
 ### Code0 Usage Log
 
-> Records below track real development tasks. Entries marked `TODO` are placeholders to be filled in with personal verification notes before final submission (no entries fabricated).
-
-| Task | Prompt Summary | How It Helped | What I Verified Myself | Outcome |
-| --- | --- | --- | --- | --- |
-| **T2.3 Auth middleware & `/api/auth/me`** (Plan `6b1bee3ca25f3964b6497764`) | Verify Bearer JWTs without querying the DB, add `GET /api/auth/me`, leave T2.4 and M3 untouched. | *TODO: Add notes on how Code0 Planned mode helped scaffold `middleware/auth.js` and route wiring.* | *TODO: Add commands/checks you ran manually.* | *TODO: Note what you kept or adjusted.* |
-| **T2.4 Auth integration tests (A1–A11)** (Plan `6b1befd6a25f3964b649781c`) | Implement A1–A11 in Jest ESM + Supertest against `createApp()`, initialize `User` indexes and helpers. | *TODO: Add notes on how Code0 helped draft A1–A11 and test helpers.* | *TODO: Add test run and edge cases verified.* | *TODO: Note what you kept or adjusted.* |
-| **M3–M5 Check engine, SSRF guard & stats** | *TODO: Summarize prompt/constraints given for SSRF guard, nock checker tests, or chart sampling.* | *TODO* | *TODO* | *TODO* |
-| **M8–M9 Hardening, accessibility, Docker & CI** | Harden Express middleware/env checks, add E1–E3 tests, audit a11y/mobile CSS, create Dockerfiles, Compose, and CI. | Implemented strict CORS, general rate limiter, startup secret checks, E1–E3 + error-handler branch tests, `Modal` focus fix, responsive CSS, Dockerfiles, Compose, and `ci.yml`. | Ran `cd server && npm test -- --coverage` (8 suites, 110 tests, 91.56% stmts / 91.46% lines) and `cd client && npm run build` (0 errors); *TODO: add manual Docker Compose & browser QA notes.* | Kept all hardening, test, and DevOps configs; pushed to `main` to verify GitHub Actions CI. |
+| # | Task | Prompt Summary | How CodeZero Helped | What I Independently Verified | Outcome |
+| --- | --- | --- | --- | --- | --- |
+| 1 | **T1.1 — Express server scaffold** | Implement the 10-file Express 4 ESM backend scaffold (`createApp(overrides)` split from `server.js`, config, `ApiError`, `asyncHandler`, logger, error/request middleware, `/api/health`) strictly from `DESIGN.md` with no extra dependencies. | Planned mode listed all 10 files and exact verification commands before writing. After `npm install`, it flagged 24 audit vulnerabilities (20 moderate, 4 critical) and honestly stopped when MongoDB refused connections on `localhost:27017` instead of marking the task done. | Started MongoDB locally, resolved an `EADDRINUSE` conflict on port 5000, verified `GET /api/health` returned `200 { "data": { "status": "ok" } }` and `GET /api/not-a-route` returned `404 { "error": { "message": "Route not found" } }`, and inspected `server/package.json` against Section 11.8. | Kept the 10-file scaffold and `createApp(overrides)` factory split; verified live endpoints and checked off `T1.1`. |
+| 2 | **T1.1 — Repo hygiene & initial commit** | Create a root `.gitignore` covering `node_modules`, local `.env` files (keeping `.env.example`), `coverage`, and build output, then commit `T1.1`. | Inspected untracked files across the repo, created `.gitignore`, and staged only the intended `T1.1` files plus `package-lock.json`. | Checked `git status -s` and `git log --oneline` to confirm no secrets or build artifacts were staged and the working tree was clean. | Committed cleanly as `1eb2d46` (`feat: scaffold PingPulse server`). |
+| 3 | **T1.2 — Vite + React 18 client scaffold** | Scaffold the 11-file React 18 + Vite client with React Router routes (`/login`, `/register`, `/`, `/monitors/:id`, `*`) and plain CSS only (no Tailwind/UI libraries). | Planned and generated the client manifest, Vite config, global CSS with keyboard focus styles, and 5 placeholder pages; ran `npm install`, `npm run build` (36 modules), and booted Vite on `http://localhost:5173/`, while explicitly noting browser route checks were still unconfirmed. | Ran `cd client && npm run build` myself to verify clean production bundling (585 ms) and checked `client/package.json` against Section 11.8 (noting the 2 reported npm audit items). | Kept the scaffold as the foundation for M6/M7 without adding unrequested auth or API logic early. |
+| 4 | **T1.3 — Jest ESM & in-memory MongoDB harness** | Set up `.env.example` templates, cross-platform Jest ESM (`--experimental-vm-modules --runInBand`), `MongoMemoryServer`, `nock.disableNetConnect()`, test helpers, and a health smoke test. | Configured `jest.config.js` with Section 10.4 coverage thresholds, wrote `tests/setup.js` blocking external network calls while permitting loopback for Supertest, and lazily loaded future models in `tests/helpers.js` so tests could run before M2/M3 models existed. | Executed `cd server && npm test` and confirmed both the `200 /api/health` and `404` unknown-route tests passed against in-memory MongoDB without external network access. | Kept the harness unchanged—it supported all 110 backend tests later in the project with zero ESM/Windows issues. |
+| 5 | **T2.1 — User model & auth validation** | Create `User.js`, `auth.validators.js`, and `validate.js` enforcing `isString()` (NoSQL injection protection), unique email index, hidden `passwordHash`, sanitized `toJSON`, and exact Section 9.1 messages. | Generated the schema, validator chains, and error-aggregating middleware in Planned mode, plus an inline Supertest smoke check testing object injection (`name: {}`), bad email, and short password in one request. | Ran `npm test` (2/2) and verified the smoke check returned `400` with all 3 field errors, confirmed the unique email index existed, and confirmed `_id`, `__v`, and `passwordHash` were stripped from `toJSON()`. | Kept all three files as generated and checked off `T2.1`. |
+| 6 | **T2.2 — Register, login & auth rate limiter** | Implement `auth.service.js`, `auth.controller.js`, `auth.routes.js`, `rateLimiters.js`, and mount `/api/auth` with `bcryptjs` cost 10, constant-time dummy hash compare, HS256 `{ sub }` JWTs, and `express-rate-limit` `limit` option. | CodeZero's plan gate caught a missing Context section on the first draft and revised the plan before approval. When the inline smoke check failed to parse due to Windows PowerShell quote-stripping, CodeZero stopped honestly instead of marking `T2.2` done, then re-ran it via a PowerShell here-string to verify 201/409/400/200/401/429 responses and HS256 claims. | Independently tested `/api/auth/register` and `/api/auth/login` via piped `curl.exe --data-binary "@-"` (confirming 201, 409, 200, 401, and also catching `400 Invalid JSON body` + Helmet/CORS headers when quotes were stripped). | Kept the implementation after both the here-string smoke check and manual `curl.exe` checks passed. |
+| 7 | **T2.2 — Targeted security & layering audit** | Ask CodeZero to verify `bcryptjs` cost 10, dummy-hash compare on unknown emails, `{ sub }` JWT payload, `limit` (not `max`) in `rateLimiters.js`, and zero Mongoose imports in `auth.controller.js`. | Confirmed every structural constraint across the 5 files and ran a read-only **Security Reviewer** subagent, which flagged two items: missing `JWT_SECRET` startup validation (already planned for `T8.1`) and login accepting passwords > 72 chars (matching `DESIGN.md`). | Reviewed the flagged findings against `DESIGN.md` Sections 7.1 and 9.1; confirmed `JWT_SECRET` startup checks were properly deferred to `T8.1` (and later implemented/tested there) and kept login password validation non-empty per spec. | Accepted the security review findings with no premature scope creep; addressed `JWT_SECRET` startup checks in `T8.1`. |
+| 8 | **T2.3 — Auth middleware & `GET /api/auth/me`** | Add stateless Bearer JWT middleware (`auth.js`, no DB query, exact 401 messages) and protected `GET /api/auth/me` returning `401` if the user was deleted. | Implemented the middleware and endpoint in Planned mode, ran an in-memory smoke check across 6 cases (missing header, `Basic` non-Bearer, malformed, expired, valid, and deleted user), and ran a read-only **Security Reviewer** check (no issues found). | Verified `npm test` (2/2) and confirmed `auth.js` enforced `algorithm: 'HS256'`, validated string `sub`, and kept MongoDB queries out of the middleware layer. | Kept all changes cleanly aligned with Section 3.4 layering and ticked `T2.3`. |
+| 9 | **T2.4 — Auth integration tests (`A1–A11`)** | Create `server/tests/auth.test.js` covering all 11 auth test cases (including `A4` object email injection and `A11` 11th-request 429 on a separate `createApp({ authRateLimitMax: 10 })` instance) and ensure `User.init()` runs in setup. | Reused existing `createUser()` and `authHeader()` helpers without duplicating code, added explicit `User.init()` in `tests/setup.js` so the unique email index existed before tests ran, and implemented `A1–A11`. | Ran `cd server && npm test -- --verbose` myself and verified all 13 tests (2 suites: `auth.test.js` A1–A11 + `health.test.js`) passed in 5.2 s. | Kept `auth.test.js` and `setup.js`; completed M2 with full integration coverage. |
+| 10 | **Bug Fix — Dashboard not auto-updating after checks** | Diagnose and fix why completed monitor checks were not reflecting automatically on the dashboard until clicking into the monitor detail view. | Spawned its **Bug Hunter** subagent to trace polling/refetch logic across `client/src/` and `server/src/`, confirmed check results were persisting properly on the backend, and isolated the cause to the dashboard's 30-second polling interval. Updated `client/src/pages/Dashboard.jsx` to poll every 5 seconds without touching unrelated edits in `README.md` or `DESIGN.md`. | Reviewed `git diff -- client/src/pages/Dashboard.jsx`, confirmed `cd client && npm run build` succeeded, and manually verified in the browser that status changes now appear automatically on the dashboard without opening the detail page. | Kept the 5-second dashboard polling fix (and documented the trade-off of slightly higher local polling frequency vs. snappier UI feedback). |
 
 ---
 
@@ -332,7 +354,7 @@ PingPulse was built milestone-by-milestone from [DESIGN.md](./DESIGN.md) using *
 - **SSRF residual risks:** Any destination port is allowed (response bodies are never read/returned), and DNS rebinding between guard resolution and axios connect is an accepted risk (no connection pinning).
 - **History bound to monitor ID:** Editing a monitor's URL retains prior check results.
 - **30-day retention & chart sampling:** Raw checks expire after 30 days (no long-term rollups), and charts sample `up` checks down to ~500 points while keeping all `down` checks.
-- **30 s UI polling:** Dashboard and detail pages can lag behind live checks by up to 30 seconds.
+- **Polling-based UI refresh:** Dashboard polls every 5 s and the monitor detail page polls every 30 s, so UI state can lag slightly behind live checks.
 - **Local Docker Compose + demo video instead of live cloud hosting:** Live cloud deployment (T9.3) was skipped in favor of a reproducible `docker compose up --build` setup and a recorded end-to-end demo video, avoiding sleeping free-tier instances that interrupt the in-process scheduler.
 
 ---
@@ -355,6 +377,7 @@ PingPulse was built milestone-by-milestone from [DESIGN.md](./DESIGN.md) using *
 | `jest`, `supertest`, `mongodb-memory-server`, `nock` | server (dev) | Test runner, HTTP assertions, in-memory DB, outbound HTTP mocking |
 | `react` (`18.x`), `react-dom`, `react-router-dom` | client | UI and routing |
 | `recharts` (`2.x`) | client | Latency chart |
+| `tailwindcss` (`4.x`), `@tailwindcss/vite` | client | Utility-first styling for the React UI |
 | `vite`, `@vitejs/plugin-react` | client (dev) | Build and dev server |
 
 Node.js built-ins also used (no extra packages): `dns`, `net` (`BlockList`), `AbortSignal`.
